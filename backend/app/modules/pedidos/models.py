@@ -42,10 +42,10 @@ class Pedido(SQLModel, table=True):
     direccion_entrega: str = Field(min_length=5, max_length=200)
     notas: Optional[str] = Field(default=None)
     total: float = Field(default=0.0, ge=0)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
-        sa_column_kwargs={"onupdate": lambda: datetime.now(timezone.utc).replace(tzinfo=None)})
+        sa_column_kwargs={"onupdate": lambda: datetime.now(timezone.utc)})
     
     usuario: Optional["Usuario"] = Relationship(back_populates="pedidos")
     items: List["DetallePedido"] = Relationship(back_populates="pedido", cascade_delete=True)

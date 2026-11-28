@@ -1,11 +1,17 @@
 from sqlmodel import create_engine, SQLModel, Session
 from app.core.config import settings
 
+# Importar todos los modelos para que SQLAlchemy resuelva mappers de relationships
+import app.modules.categorias.models
+import app.modules.productos.models
+import app.modules.pedidos.models
+import app.modules.usuarios.models
+
 connect_args = {"check_same_thread": False} if settings.DATABASE_URL.startswith("sqlite") else {}
 
 engine = create_engine(
     settings.DATABASE_URL,
-    echo=True,  # SQL visible en consola
+    echo=False,  # SQL visible en consola
     connect_args=connect_args
 )
 

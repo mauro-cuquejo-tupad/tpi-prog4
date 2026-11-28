@@ -42,7 +42,7 @@ class PedidoRepository(BaseRepository[Pedido]):
 
     def count_pedidos_hoy(self) -> int:
         hoy = datetime.now(timezone.utc).date()
-        inicio_hoy = datetime.combine(hoy, time.min)
+        inicio_hoy = datetime.combine(hoy, time.min, tzinfo=timezone.utc)
         statement = select(func.count(Pedido.id)).where(Pedido.created_at >= inicio_hoy)
         return self.session.exec(statement).one()
 

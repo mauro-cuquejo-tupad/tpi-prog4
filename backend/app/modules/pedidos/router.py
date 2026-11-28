@@ -18,7 +18,7 @@ SoloAdmin = Annotated[UserPublic, Depends(require_role(["admin"]))]
 
 @router.post("", response_model=PedidoRead, status_code=status.HTTP_201_CREATED)
 def crear_pedido(service: ServicioPedido, data: PedidoCreate, current_user: UsuarioActivo):
-    return service.crear_pedido(data, current_user.id)
+    return service.crear_pedido(data, current_user)
 
 @router.get("", response_model=PedidosPaginados)
 def listar_pedidos(
