@@ -1,54 +1,61 @@
-from datetime import datetime, timezone
-from typing import List, Optional
-from sqlmodel import Session, select
-from app.modules.pedidos.models import Pedido, DetallePedido, FormaPago, EstadoPedido, DireccionEntrega
+from datetime import datetime, timezone, time
+from typing import List, Optional, Tuple
+from sqlmodel import Session, select, func
+from app.modules.pedidos.models import Pedido, Estado, DetallePedido
 from app.core.base_repository import BaseRepository
 
 class PedidoRepository(BaseRepository[Pedido]):
     def __init__(self, session: Session):
         super().__init__(session, Pedido)
 
-    def get_by_id(self, id: int) -> Optional[Pedido]:
-        statement = select(Pedido).where(Pedido.id == id, Pedido.deleted_at.is_(None))
-        return self.session.exec(statement).first()
+    def list_paginado(
+        self,
+        skip: int = 0,
+        limit: int = 20,
+        usuario_id: Optional[int] = None,
+        estado: Optional[Estado] = None
+    ) -> Tuple[int, List[Pedido]]:
+        condiciones = []
+        if usuario_id is not None:
+            condiciones.append(Pedido.usuario_id == usuario_id)
+        if estado is not None:
+            condiciones.append(Pedido.estado == estado)
+        
+        count_query = select(func.count(Pedido.id))
+        if condiciones:
+            count_query = count_query.where(*condiciones)
+        total = self.session.exec(count_query).one()
 
-    def get_all(self, skip: int = 0, limit: int = 100) -> List[Pedido]:
-        statement = select(Pedido).where(Pedido.deleted_at.is_(None)).offset(skip).limit(limit)
-        return list(self.session.exec(statement).all())
+        query = select(Pedido)
+        if condiciones:
+            query = query.where(*condiciones)
 
-    def save(self, pedido: Pedido) -> Pedido:
-        self.session.add(pedido)
-        self.session.flush()
-        return pedido
+        #orden descendente por fecha de creación descendente
+        query = query.order_by(Pedido.created_at.desc()).offset(skip).limit(limit)
+        items = list(self.session.exec(query).all())
 
-    def soft_delete(self, pedido: Pedido) -> None:
-        pedido.deleted_at = datetime.now(timezone.utc)
-        self.session.add(pedido)
+        return total, items
 
-class DetallePedidoRepository:
-    def __init__(self, session: Session):
-        self.session = session
+    def count_by_estado(self, estado: Estado) -> int:
+        statement = select(func.count(Pedido.id)).where(Pedido.estado == estado)
+        return self.session.exec(statement).one()
 
-    def add(self, detalle: DetallePedido) -> None:
+    def count_pedidos_hoy(self) -> int:
+        hoy = datetime.now(timezone.utc).date()
+        inicio_hoy = datetime.combine(hoy, time.min)
+        statement = select(func.count(Pedido.id)).where(Pedido.created_at >= inicio_hoy)
+        return self.session.exec(statement).one()
+
+    def sum_ingresos_entregados(self) -> float:
+        statement = select(func.sum(Pedido.total)).where(Pedido.estado == Estado.ENTREGADO)
+        resultado = self.session.exec(statement).one()
+        return float(resultado) if resultado is not None else 0.0
+
+    def add_detalle(self, detalle: DetallePedido) -> DetallePedido:
         self.session.add(detalle)
+        self.session.flush()
+        return detalle
 
-class CatalogosRepository:
-    def __init__(self, session: Session):
-        self.session = session
 
-    def list_formas_pago(self) -> List[FormaPago]:
-        return list(self.session.exec(select(FormaPago)).all())
-
-    def list_estados_pedido(self) -> List[EstadoPedido]:
-        return list(self.session.exec(select(EstadoPedido)).all())
-
-    def add_direccion(self, direccion: DireccionEntrega) -> DireccionEntrega:
-        self.session.add(direccion)
-        return direccion
-
-    def list_direcciones_usuario(self, usuario_id: int) -> List[DireccionEntrega]:
-        statement = select(DireccionEntrega).where(
-            DireccionEntrega.usuario_id == usuario_id,
-            DireccionEntrega.deleted_at.is_(None)
-        )
-        return list(self.session.exec(statement).all())
+        
+        

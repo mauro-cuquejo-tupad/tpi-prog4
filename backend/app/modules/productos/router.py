@@ -1,77 +1,58 @@
-from fastapi import APIRouter, HTTPException, Path, Query, status, Depends
-from typing import List, Annotated
-from sqlmodel import Session
-from app.core.database import get_session
-from app.core.deps import get_current_active_user, require_role
+from app.modules.productos.schemas import ProductosPaginados, ProductoRead, ProductoCreate, ProductoUpdate, ProductoStockUpdate
+from app.core.deps import require_role
 from app.modules.usuarios.schemas import UserPublic
-from . import schema, service
+from app.modules.productos.service import ProductoService
+from app.modules.productos.unit_of_work import ProductoUnitOfWork, get_producto_uow
+from typing import Annotated, Optional
+from fastapi import APIRouter, Depends, Query, Path, status, Response
+
 
 router = APIRouter(prefix="/productos", tags=["Productos"])
 
-@router.post("/", response_model=schema.ProductoRead, status_code=status.HTTP_201_CREATED)
-def alta_producto(
-    producto: schema.ProductoCreate,
-    _admin: Annotated[UserPublic, Depends(require_role(["admin"]))],
-    session: Session = Depends(get_session)
-):
-    return service.crear(producto, session)
+def get_producto_service(uow: Annotated[ProductoUnitOfWork, Depends(get_producto_uow)]) -> ProductoService:
+    return ProductoService(uow)
 
-@router.get("/", response_model=List[schema.ProductoFullRead], status_code=status.HTTP_200_OK)
+ServicioProducto = Annotated[ProductoService, Depends(get_producto_service)]
+SoloAdmin = Annotated[UserPublic, Depends(require_role(["admin"]))]
+
+
+# Lecturas públicas
+@router.get("", response_model=ProductosPaginados)
 def listar_productos(
-    _user: Annotated[UserPublic, Depends(get_current_active_user)],
+    service: ServicioProducto,
     skip: int = Query(0, ge=0),
-    limit: int = Query(10, le=50),
-    session: Session = Depends(get_session)
+    limit: int = Query(20, ge=1, le=100),
+    search: Optional[str] = Query(None, description="Búsqueda por nombre"),
+    categoria_id: Optional[int] = Query(None),
+    disponible: Optional[bool] = Query(None)
 ):
-    return service.obtener_todos(skip, limit, session)
+    return service.listar_paginado(
+        skip=skip,
+        limit=limit,
+        search=search,
+        categoria_id=categoria_id,
+        disponible=disponible
+    )
 
-@router.get("/{id}", response_model=schema.ProductoFullRead, status_code=status.HTTP_200_OK)
-def detalle_producto(
-    _user: Annotated[UserPublic, Depends(get_current_active_user)],
-    id: int = Path(..., gt=0),
-    session: Session = Depends(get_session)
-):
-    return service.obtener_por_id(id, session)
+@router.get("/{id}", response_model=ProductoRead)
+def detalle_producto(service: ServicioProducto, id: int = Path(..., gt=0)):
+    return service.obtener_por_id(id)
 
-@router.put("/{id}", response_model=schema.ProductoRead, status_code=status.HTTP_200_OK)
-def actualizar_producto(
-    producto: schema.ProductoCreate,
-    _admin: Annotated[UserPublic, Depends(require_role(["admin"]))],
-    id: int = Path(..., gt=0),
-    session: Session = Depends(get_session)
-):
-    return service.actualizar_total(id, producto, session)
+
+# Escrituras sólo admin
+@router.post("", response_model=ProductoRead, status_code=status.HTTP_201_CREATED)
+def crear_producto(serivce: ServicioProducto, data: ProductoCreate, _admin: SoloAdmin):    
+    return serivce.crear(data)
+
+@router.put("/{id}", response_model=ProductoRead)    
+def actualizar_producto(service: ServicioProducto, id: int, data: ProductoUpdate, _admin: SoloAdmin):
+    return service.actualizar(id, data)
+
+@router.patch("/{id}/stock", response_model=ProductoRead)
+def actualizar_stock_producto(service: ServicioProducto, id: int, data: ProductoStockUpdate, _admin: SoloAdmin):
+    return service.actualizar_stock(id, data)
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
-def eliminar_producto(
-    _admin: Annotated[UserPublic, Depends(require_role(["admin"]))],
-    id: int = Path(..., gt=0),
-    session: Session = Depends(get_session)
-):
-    service.eliminar(id, session)
-
-@router.post("/{id}/categorias", response_model=schema.ProductoFullRead, status_code=status.HTTP_201_CREATED)
-def asignar_categoria(
-    body: schema.CategoriaIdBody,
-    _admin: Annotated[UserPublic, Depends(require_role(["admin"]))],
-    id: int = Path(..., gt=0),
-    session: Session = Depends(get_session)
-):
-    return service.agregar_categoria(id, body.categoria_id, body.es_principal, session)
-
-@router.get("/{id}/categorias", response_model=List[schema.CategoriaRead], status_code=status.HTTP_200_OK)
-def listar_categorias_producto(
-    _user: Annotated[UserPublic, Depends(get_current_active_user)],
-    id: int = Path(..., gt=0),
-    session: Session = Depends(get_session)
-):
-    return service.listar_categorias_de_producto(id, session)
-
-@router.delete("/{id}/categorias/{categoria_id}", status_code=status.HTTP_204_NO_CONTENT)
-def quitar_categoria(
-    _admin: Annotated[UserPublic, Depends(require_role(["admin"]))],
-    id: int = Path(..., gt=0),
-    categoria_id: int = Path(..., gt=0),
-    session: Session = Depends(get_session)
-):
-    service.quitar_categoria(id, categoria_id, session)
+def eliminar_producto(service: ServicioProducto, id: int, _admin: SoloAdmin):
+    service.eliminar_logico(id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

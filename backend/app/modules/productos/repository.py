@@ -1,49 +1,40 @@
-from datetime import datetime, timezone
-from sqlmodel import Session, select
-from app.modules.productos.models import Producto, ProductoCategoria
-from app.modules.categorias.models import Categoria
+from typing import Optional, List, Tuple
+from sqlmodel import Session, col, select, func
+from app.core.base_repository import BaseRepository
+from app.modules.productos.models import Producto
 
-def get_by_id(id: int, session: Session) -> Producto | None:
-    statement = select(Producto).where(Producto.id == id, Producto.deleted_at.is_(None))
-    return session.exec(statement).first()
 
-def get_all(skip: int, limit: int, session: Session) -> list[Producto]:
-    statement = select(Producto).where(Producto.deleted_at.is_(None)).offset(skip).limit(limit)
-    return list(session.exec(statement).all())
+class ProductoRepository(BaseRepository[Producto]):
+    def __init__(self, session: Session):
+        super().__init__(session, Producto)
 
-def get_by_nombre(nombre: str, session: Session) -> Producto | None:
-    statement = select(Producto).where(Producto.nombre == nombre, Producto.deleted_at.is_(None))
-    return session.exec(statement).first()
+    def search_paginado(
+        self,
+        skip: int = 0,
+        limit: int = 20,
+        search: Optional[str] = None,
+        categoria_id: Optional[int] = None,
+        disponible: Optional[bool] = None,        
+    ) -> Tuple[int, List[Producto]]:
+        # Filtro base: solo activos
+        condiciones = [Producto.activo == True]
+        
+        if search:
+            #Case-insensitive search en nombre
+            condiciones.append(col(Producto.nombre).ilike(f"%{search}%"))
 
-def save_producto(producto: Producto, session: Session) -> Producto:
-    producto.updated_at = datetime.now(timezone.utc)
-    session.add(producto)
-    session.commit()
-    session.refresh(producto)
-    return producto
+        if categoria_id is not None:
+            condiciones.append(Producto.categoria_id == categoria_id)
 
-def soft_delete_producto(producto: Producto, session: Session) -> None:
-    producto.deleted_at = datetime.now(timezone.utc)
-    session.add(producto)
-    session.commit()
+        if disponible is not None:
+            condiciones.append(Producto.disponible == disponible)
 
-def add_categoria_to_producto(producto: Producto, categoria: Categoria, es_principal: bool, session: Session) -> ProductoCategoria:
-    enlace = session.get(ProductoCategoria, (producto.id, categoria.id))
-    if enlace:
-        enlace.es_principal = es_principal
-    else:
-        enlace = ProductoCategoria(producto_id=producto.id, categoria_id=categoria.id, es_principal=es_principal)
-        session.add(enlace)
-    session.commit()
-    session.refresh(producto)
-    return enlace
-    
-def remove_categoria_from_producto(producto: Producto, categoria: Categoria, session: Session) -> None:
-    enlace = session.get(ProductoCategoria, (producto.id, categoria.id))
-    if enlace:
-        session.delete(enlace)
-        session.commit()
-        session.refresh(producto)
+        # Contar total de coincidencias
+        count_query = select(func.count(Producto.id)).where(*condiciones)
+        total = self.session.exec(count_query).one()
 
-def get_enlace_categoria(producto_id: int, categoria_id: int, session: Session) -> ProductoCategoria | None:
-    return session.get(ProductoCategoria, (producto_id, categoria_id))
+        # Obtener los elementos paginados
+        query = select(Producto).where(*condiciones).offset(skip).limit(limit)
+        items = list(self.session.exec(query).all())
+
+        return total, items

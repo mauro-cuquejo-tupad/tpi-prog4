@@ -1,63 +1,56 @@
+from app.modules.pedidos.models import FormaPago, Estado
 from pydantic import BaseModel, ConfigDict, Field
-from typing import List, Optional, Literal
+from typing import List, Optional
 from datetime import datetime
 
-EstadoPedidoValido = Literal[
-    "PENDIENTE",
-    "CONFIRMADO",
-    "EN_PREPARACION",
-    "ENVIADO",
-    "ENTREGADO",
-    "CANCELADO"
-]
-
-class DetallePedidoCreate(BaseModel):
+class ItemPedidoCreate(BaseModel):
     producto_id: int = Field(..., gt=0)
-    cantidad: int = Field(..., gt=0)
+    cantidad: int = Field(..., ge=1)
+
+class PedidoCreate(BaseModel):
+    items: List[ItemPedidoCreate] = Field(..., min_length=1)
+    forma_pago: FormaPago
+    direccion_entrega: str = Field(..., min_length=5, max_length=200)
+    notas: Optional[str] = None
 
 class DetallePedidoRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    pedido_id: int
+    id: int
     producto_id: int
     cantidad: int
+    nombre_producto: str
     precio_unitario: float
-
-class PedidoCreate(BaseModel):
-    detalles: List[DetallePedidoCreate] = Field(..., min_length=1)
-    direccion_entrega_id: Optional[int] = None
-    forma_pago_id: Optional[int] = None
-
-class PedidoUpdateEstado(BaseModel):
-    estado: EstadoPedidoValido
+    subtotal: float
 
 class PedidoRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    usuario_id: Optional[int] = None
-    fecha: datetime
-    estado: str
-    total: float
-
-class PedidoReadFull(PedidoRead):
-    detalles: List[DetallePedidoRead] = []
-
-class CatalogoItemRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
-    nombre: str
-    descripcion: Optional[str] = None
-
-class DireccionEntregaCreate(BaseModel):
-    calle: str = Field(..., min_length=1)
-    numero: str = Field(..., min_length=1)
-    piso_depto: Optional[str] = None
-    ciudad: str = Field(..., min_length=1)
-    codigo_postal: Optional[str] = None
-
-class DireccionEntregaRead(DireccionEntregaCreate):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
     usuario_id: int
+    estado: Estado
+    forma_pago: FormaPago
+    direccion_entrega: str
+    notas: Optional[str] = None
+    total: float
     created_at: datetime
+    updated_at: datetime
+    items: List[DetallePedidoRead] = []
+
+class PedidosPaginados(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    total: int
+    items: List[PedidoRead]
+    
+
+class CambioEstado(BaseModel):
+    estado: Estado
+
+class ResumenPedidos(BaseModel):
+    pendientes: int
+    en_preparacion: int
+    entregados: int
+    cancelados: int
+    pedidos_hoy: int
+    ingresos_entregados: float
