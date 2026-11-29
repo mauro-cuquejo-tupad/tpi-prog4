@@ -3,7 +3,13 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import { LoginPage, RegisterPage, AdminUsersPage } from "@/features/auth";
 import { CategoriasPage } from "@/features/categories";
 import { ProductsPage, CatalogoPage } from "@/features/products";
-import { CarritoPage, CheckoutPage, MisPedidosPage } from "@/features/pedidos";
+import {
+  CarritoPage,
+  CheckoutPage,
+  MisPedidosPage,
+  AdminResumenPage,
+  AdminPedidosPage,
+} from "@/features/pedidos";
 import { UnauthorizedPage } from "@/shared/components/UnauthorizedPage";
 
 export function AppRouter() {
@@ -24,14 +30,14 @@ export function AppRouter() {
 
       {/* Rutas exclusivas para administradores */}
       <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-        <Route path="/admin/usuarios" element={<AdminUsersPage />} />
-        <Route path="/admin/categorias" element={<CategoriasPage />} />
+        <Route path="/admin/resumen" element={<AdminResumenPage />} />
+        <Route path="/admin/pedidos" element={<AdminPedidosPage />} />
         <Route path="/admin/productos" element={<ProductsPage />} />
-        <Route path="/admin/pedidos" element={<Navigate to="/admin/resumen" replace />} />
-        <Route path="/admin/resumen" element={<Navigate to="/admin/productos" replace />} />
+        <Route path="/admin/categorias" element={<CategoriasPage />} />
+        <Route path="/admin/usuarios" element={<AdminUsersPage />} />
       </Route>
 
-      {/* Rutas antiguas o no encontradas */}
+      {/* Redirecciones de conveniencia */}
       <Route path="/categories" element={<Navigate to="/admin/categorias" replace />} />
       <Route path="/products" element={<Navigate to="/admin/productos" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
