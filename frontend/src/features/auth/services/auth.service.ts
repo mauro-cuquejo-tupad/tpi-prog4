@@ -29,16 +29,16 @@ export const requestRegister = async (data: RegisterFormData): Promise<User> => 
 };
 
 export const getUsuarios = async (): Promise<UsuarioAdmin[]> => {
-  const response = await api.get<UsuarioAdmin[]>(`${AUTH}/admin/usuarios`);
+  const response = await api.get<UsuarioAdmin[]>("/api/v1/admin/usuarios");
   return response.data;
 };
 
 export const activarUsuario = async (id: number): Promise<UsuarioAdmin> => {
-  const response = await api.post<UsuarioAdmin>(`${AUTH}/admin/usuarios/${id}/activar`);
+  const response = await api.post<UsuarioAdmin>(`/api/v1/admin/usuarios/${id}/activar`);
   return response.data;
 };
 
 export const desactivarUsuario = async (id: number): Promise<UsuarioAdmin> => {
-  const response = await api.post<UsuarioAdmin>(`${AUTH}/admin/usuarios/${id}/desactivar`);
+  const response = await api.post<UsuarioAdmin>(`/api/v1/admin/usuarios/${id}/desactivar`);
   return response.data;
 };
