@@ -2,6 +2,7 @@ import axios from "axios";
 
 interface DetailObj {
   msg?: string;
+  loc?: (string | number)[];
   [key: string]: unknown;
 }
 
@@ -13,8 +14,11 @@ export const handleApiError = (error: unknown): string => {
       }
       if (Array.isArray(error.response.data.detail)) {
         return error.response.data.detail
-          .map((err: DetailObj) => err.msg || JSON.stringify(err))
-          .join(", ");
+          .map((err: DetailObj) => {
+            const field = err.loc && err.loc.length > 0 ? `${err.loc[err.loc.length - 1]}: ` : "";
+            return `${field}${err.msg || JSON.stringify(err)}`;
+          })
+          .join(" | ");
       }
       return JSON.stringify(error.response.data.detail);
     }
