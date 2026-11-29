@@ -1,13 +1,29 @@
-import type { CategoriaBasica } from "@/features/categories";
+import type { Categoria } from "@/features/categories/types/categoria.types";
 
 export interface Producto {
   id: number;
+  categoria_id: number;
   nombre: string;
-  descripcion: string;
+  descripcion?: string | null;
   precio_base: number;
-  imagenes_url: string[];
+  imagen_url?: string | null;
+  stock: number;
   disponible: boolean;
-  categorias?: CategoriaBasica[];
+  activo: boolean;
+  categoria?: Categoria | null;
 }
 
-export type ProductoFormData = Omit<Producto, "id" | "categorias">;
+export interface ProductosPaginados {
+  total: number;
+  items: Producto[];
+}
+
+export interface ProductoFormData {
+  nombre: string;
+  descripcion?: string | null;
+  precio_base: number;
+  imagen_url?: string | null;
+  stock: number;
+  disponible: boolean;
+  categoria_id: number;
+}
