@@ -1,12 +1,12 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: postgres_db
+    container_name: foodstore_postgres
     restart: always
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: mipasswordseguro
-      POSTGRES_DB: gestor_productos
+      POSTGRES_DB: foodstore_db
     ports:
       - "5432:5432"
     volumes:
@@ -14,4 +14,3 @@ services:
 
 volumes:
   postgres_data:
-
