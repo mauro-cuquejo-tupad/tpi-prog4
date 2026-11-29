@@ -96,11 +96,12 @@ class PedidoService:
         current_user: UserPublic,
         skip: int = 0,
         limit: int = 20,
-        estado: Optional[Estado] = None,        
+        estado: Optional[Estado] = None,
+        solo_propios: bool = False,
     ) -> PedidosPaginados:
         with self.uow as uow:
-            # RN-04: Cliente ve sólo sus pedidos - Admin ve todos los pedidos
-            usuario_filtro = current_user.id if current_user.role != "admin" else None
+            # RN-04: Cliente ve sólo sus pedidos - Admin ve todos los pedidos (salvo que pida solo_propios)
+            usuario_filtro = current_user.id if (current_user.role != "admin" or solo_propios) else None
 
             total, items = uow.pedidos.list_paginado(
                 skip=skip,
@@ -108,9 +109,17 @@ class PedidoService:
                 usuario_id=usuario_filtro,
                 estado=estado
             )
+            resultado_items = []
+            for p in items:
+                read_item = PedidoRead.model_validate(p)
+                if p.usuario:
+                    read_item.usuario_nombre = p.usuario.full_name
+                    read_item.usuario_username = p.usuario.username
+                resultado_items.append(read_item)
+
             return PedidosPaginados(
                 total=total,
-                items=[PedidoRead.model_validate(p) for p in items]
+                items=resultado_items
             )
                     
     def obtener_por_id(self, pedido_id: int, current_user: UserPublic) -> PedidoRead:

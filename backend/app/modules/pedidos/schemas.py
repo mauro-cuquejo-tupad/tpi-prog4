@@ -28,6 +28,8 @@ class PedidoRead(BaseModel):
 
     id: int
     usuario_id: int
+    usuario_nombre: Optional[str] = None
+    usuario_username: Optional[str] = None
     estado: Estado
     forma_pago: FormaPago
     direccion_entrega: str

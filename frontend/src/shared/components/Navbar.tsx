@@ -55,15 +55,53 @@ export const Navbar: React.FC = () => {
               )}
 
               {isAdmin && (
-                <Link
-                  to="/admin/resumen"
-                  className={`px-3 py-2 rounded-xl text-sm font-medium transition-colors ${location.pathname.startsWith("/admin")
-                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                      : "text-amber-400 hover:bg-slate-800 hover:text-amber-300"
-                    }`}
-                >
-                  Panel Admin ⚙️
-                </Link>
+                <>
+                  <Link
+                    to="/admin/resumen"
+                    className={`px-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive("/admin/resumen")
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        : "text-amber-400 hover:bg-slate-800 hover:text-amber-300"
+                      }`}
+                  >
+                    Resumen
+                  </Link>
+                  <Link
+                    to="/admin/pedidos"
+                    className={`px-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive("/admin/pedidos")
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        : "text-amber-400 hover:bg-slate-800 hover:text-amber-300"
+                      }`}
+                  >
+                    Pedidos
+                  </Link>
+                  <Link
+                    to="/admin/productos"
+                    className={`px-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive("/admin/productos")
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        : "text-amber-400 hover:bg-slate-800 hover:text-amber-300"
+                      }`}
+                  >
+                    Productos
+                  </Link>
+                  <Link
+                    to="/admin/categorias"
+                    className={`px-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive("/admin/categorias")
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        : "text-amber-400 hover:bg-slate-800 hover:text-amber-300"
+                      }`}
+                  >
+                    Categorías
+                  </Link>
+                  <Link
+                    to="/admin/usuarios"
+                    className={`px-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive("/admin/usuarios")
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        : "text-amber-400 hover:bg-slate-800 hover:text-amber-300"
+                      }`}
+                  >
+                    Usuarios
+                  </Link>
+                </>
               )}
             </div>
           </div>

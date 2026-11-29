@@ -8,7 +8,7 @@ export function MisPedidosPage() {
 
     const { data, isLoading, error } = useQuery({
         queryKey: ["mis-pedidos"],
-        queryFn: () => pedidosService.listar(0, 50),
+        queryFn: () => pedidosService.listar(0, 50, undefined, true),
     });
 
     const cancelarMutation = useMutation({
@@ -39,7 +39,7 @@ export function MisPedidosPage() {
     if (pedidos.length === 0) {
         return (
             <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">No tienes pedidos realizados</h2>
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">No tenés pedidos realizados</h2>
                 <p className="text-gray-600 dark:text-gray-400 mb-6">
                     Tus pedidos confirmados aparecerán acá para que sigas su estado.
                 </p>

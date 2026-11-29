@@ -25,6 +25,8 @@ export interface DetallePedido {
 export interface Pedido {
     id: number;
     usuario_id: number;
+    usuario_nombre?: string | null;
+    usuario_username?: string | null;
     estado: EstadoPedido;
     forma_pago: FormaPago;
     direccion_entrega: string;

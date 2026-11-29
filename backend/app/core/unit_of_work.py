@@ -1,10 +1,10 @@
 from typing import Optional, Callable
 from sqlmodel import Session
-from app.core.database import session_factory
+from app.core import database
 
 class UnitOfWork:
-    def __init__(self, factory:Callable[[], Session] = session_factory):
-        self.session_factory = factory
+    def __init__(self, factory: Optional[Callable[[], Session]] = None):
+        self.session_factory = factory or database.session_factory
         self.session: Optional[Session] = None
 
     def __enter__(self):

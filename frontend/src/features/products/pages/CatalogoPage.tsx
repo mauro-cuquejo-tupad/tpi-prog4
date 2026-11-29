@@ -43,7 +43,7 @@ export function CatalogoPage() {
                         ¡Tu comida favorita a un clic!
                     </h1>
                     <p className="text-amber-100 text-base md:text-lg mb-6">
-                        Elegí las mejores hamburguesas, pizzas, empanadas y postres elaborados artesanalmente.
+                        Elegí comer rico y barato con productos de calidad.
                     </p>
                 </div>
                 <div className="absolute -bottom-6 -right-6 text-9xl opacity-20 select-none">

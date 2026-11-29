@@ -1,5 +1,7 @@
 import React from "react";
 import { useForm } from "@tanstack/react-form";
+import { useQuery } from "@tanstack/react-query";
+import { getCategorias } from "@/features/categories/services/categoria.service";
 import type { Producto, ProductoFormData } from "../types/producto.types";
 import { useEscapeKey } from "@/shared/hooks/useEscapeKey";
 
@@ -21,6 +23,11 @@ export const ProductoModal: React.FC<ProductoModalProps> = ({
   apiError = null,
 }) => {
   useEscapeKey(onClose, isOpen && !isLoading);
+
+  const { data: categorias = [] } = useQuery({
+    queryKey: ["categorias"],
+    queryFn: getCategorias,
+  });
 
   const form = useForm({
     defaultValues: {
@@ -155,6 +162,30 @@ export const ProductoModal: React.FC<ProductoModalProps> = ({
                   placeholder="Descripción detallada de la oferta..."
                   className="w-full rounded-md border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                 />
+              </div>
+            )}
+          </form.Field>
+
+          <form.Field name="categoria_id">
+            {(field) => (
+              <div>
+                <label htmlFor="prod-cat" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                  Categoría *
+                </label>
+                <select
+                  id="prod-cat"
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                >
+                  {categorias.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.nombre}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
           </form.Field>

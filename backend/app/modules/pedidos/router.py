@@ -26,9 +26,10 @@ def listar_pedidos(
     current_user: UsuarioActivo,
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
-    estado: Optional[Estado] = Query(None)
+    estado: Optional[Estado] = Query(None),
+    solo_propios: bool = Query(False, description="Si es True, devuelve solo los pedidos propios del usuario incluso si es admin")
 ):
-    return service.listar_pedidos(current_user, skip, limit, estado)
+    return service.listar_pedidos(current_user, skip, limit, estado, solo_propios)
 
 @router.get("/resumen", response_model=ResumenPedidos)
 def obtener_resumen(service: ServicioPedido, _admin: SoloAdmin):

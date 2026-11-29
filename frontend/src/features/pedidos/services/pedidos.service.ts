@@ -8,9 +8,10 @@ export const pedidosService = {
         return res.data;
     },
 
-    listar: async (skip = 0, limit = 20, estado?: EstadoPedido): Promise<PedidosPaginados> => {
+    listar: async (skip = 0, limit = 20, estado?: EstadoPedido, soloPropios = false): Promise<PedidosPaginados> => {
         const params = new URLSearchParams({ skip: skip.toString(), limit: limit.toString() });
         if (estado) params.append("estado", estado);
+        if (soloPropios) params.append("solo_propios", "true");
         const res = await api.get<PedidosPaginados>(`/api/v1/pedidos?${params.toString()}`);
         return res.data;
     },

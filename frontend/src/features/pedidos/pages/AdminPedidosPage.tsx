@@ -39,7 +39,7 @@ export function AdminPedidosPage() {
                         Gestión de Pedidos
                     </h1>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        Control de órdenes de clientes y máquina de estados
+                        Gestionar órdenes de clientes
                     </p>
                 </div>
 
@@ -79,6 +79,7 @@ export function AdminPedidosPage() {
                             <thead className="bg-gray-50 dark:bg-gray-700/50 text-xs uppercase font-bold text-gray-500 dark:text-gray-400">
                                 <tr>
                                     <th className="px-6 py-4">ID</th>
+                                    <th className="px-6 py-4">Cliente</th>
                                     <th className="px-6 py-4">Fecha</th>
                                     <th className="px-6 py-4">Entrega</th>
                                     <th className="px-6 py-4">Pago</th>
@@ -93,6 +94,16 @@ export function AdminPedidosPage() {
                                     return (
                                         <tr key={p.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-750 transition">
                                             <td className="px-6 py-4 font-bold text-gray-900 dark:text-white">#{p.id}</td>
+                                            <td className="px-6 py-4 text-xs font-medium text-gray-900 dark:text-white whitespace-nowrap">
+                                                {p.usuario_nombre ? (
+                                                    <div>
+                                                        <div className="font-semibold">{p.usuario_nombre}</div>
+                                                        <div className="text-[11px] text-gray-400">@{p.usuario_username}</div>
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-gray-400">Usuario #{p.usuario_id}</span>
+                                                )}
+                                            </td>
                                             <td className="px-6 py-4 text-xs">{new Date(p.created_at).toLocaleString("es-AR")}</td>
                                             <td className="px-6 py-4 text-xs max-w-xs truncate" title={p.direccion_entrega}>
                                                 {p.direccion_entrega}
