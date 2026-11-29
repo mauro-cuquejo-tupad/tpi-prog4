@@ -38,7 +38,7 @@ export function CatalogoPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {/* Banner de Bienvenida */}
             <div className="relative rounded-3xl bg-gradient-to-r from-amber-500 to-orange-600 text-white p-8 md:p-12 mb-10 overflow-hidden shadow-lg">
-                <div className="max-w-xl relative z-10">
+                <div className="max-w-2xl relative z-10">
                     <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-3">
                         ¡Tu comida favorita a un clic!
                     </h1>
@@ -75,8 +75,8 @@ export function CatalogoPage() {
                             setPagina(0);
                         }}
                         className={`px-4 py-2 rounded-xl text-sm font-semibold transition shrink-0 ${categoriaId === undefined
-                                ? "bg-amber-500 text-white shadow-sm"
-                                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
+                            ? "bg-amber-500 text-white shadow-sm"
+                            : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
                             }`}
                     >
                         Todas
@@ -89,8 +89,8 @@ export function CatalogoPage() {
                                 setPagina(0);
                             }}
                             className={`px-4 py-2 rounded-xl text-sm font-semibold transition shrink-0 ${categoriaId === cat.id
-                                    ? "bg-amber-500 text-white shadow-sm"
-                                    : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
+                                ? "bg-amber-500 text-white shadow-sm"
+                                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
                                 }`}
                         >
                             {cat.nombre}
@@ -151,10 +151,15 @@ export function CatalogoPage() {
                                             src={prod.imagen_url}
                                             alt={prod.nombre}
                                             className="w-full h-44 object-cover"
+                                            onError={(e) => {
+                                                // Fallback si la imagen externa falla o da 404
+                                                e.currentTarget.onerror = null;
+                                                e.currentTarget.src = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600";
+                                            }}
                                         />
                                     ) : (
                                         <div className="w-full h-44 bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-4xl">
-                                            🍕
+                                            🍔
                                         </div>
                                     )}
 

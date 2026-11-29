@@ -124,7 +124,7 @@ def seed_data():
                 "nombre": "Cerveza Artesanal IPA 500ml",
                 "descripcion": "Cerveza rubia con amargor lupulado y aroma cítrico",
                 "precio_base": 3200.0,
-                "imagen_url": "https://images.unsplash.com/photo-1608270177770-08535d5065a3?w=600",
+                "imagen_url": "https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=600",
                 "stock": 30,
                 "categoria": "Bebidas"
             },
