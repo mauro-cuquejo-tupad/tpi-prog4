@@ -27,7 +27,7 @@ export function BadgeEstado({ estado }: BadgeEstadoProps) {
     const current = configs[estado] ?? { label: estado, className: "bg-gray-100 text-gray-800" };
 
     return (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${current.className}`}>
+        <span className={`inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold border ${current.className}`}>
             {current.label}
         </span>
     );
