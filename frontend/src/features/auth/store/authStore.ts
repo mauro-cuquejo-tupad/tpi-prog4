@@ -22,12 +22,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     await new Promise((resolve) => setTimeout(resolve, 1500));
     try {
       const { data } = await api.get<User>("/api/v1/auth/me");
-      const normalizedUser: User = {
-        ...data,
-        roles: data.roles ?? (data.role ? [data.role] : []),
-        role: data.role ?? ((data.roles && data.roles.includes("admin")) ? "admin" : "user"),
-      };
-      set({ user: normalizedUser, status: "authenticated" });
+      set({ user: data, status: "authenticated" });
     } catch {
       set({ user: null, status: "unauthenticated" });
     }
@@ -49,9 +44,11 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   hasRole: (...roles: Role[]) => {
     const user = get().user;
     if (!user) return false;
-    const userRoles: string[] = user.roles ?? (user.role ? [user.role] : []);
-    return roles.some((r) => userRoles.includes(r));
+    return roles.includes(user.role);
   },
 }));
 
-export const useEsAdmin = () => useAuthStore((s) => s.hasRole("admin"));
+export const useEsAdmin = (): boolean => {
+  const user = useAuthStore((s) => s.user);
+  return user?.role === "admin";
+};

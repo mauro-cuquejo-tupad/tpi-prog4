@@ -82,10 +82,13 @@ export const AdminUsersPage: React.FC = () => {
                     Usuario
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                    Nombre Completo
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
                     Email
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
-                    Roles
+                    Rol
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
                     Estado
@@ -97,31 +100,29 @@ export const AdminUsersPage: React.FC = () => {
               </thead>
               <tbody className="bg-white dark:bg-gray-800 divide-y divide-slate-200 dark:divide-gray-700">
                 {usuarios.map((u) => {
-                  const estaActivo = u.deleted_at === null || u.deleted_at === undefined;
+                  const estaActivo = !u.disabled;
                   const esYoMismo = u.id === currentUser?.id;
                   return (
                     <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-gray-700/50 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        {u.nombre} {u.apellido}
+                        @{u.username}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-700 dark:text-slate-200">
+                        {u.full_name}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600 dark:text-slate-300">
                         {u.email}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        <div className="flex gap-1.5 flex-wrap">
-                          {u.roles.map((rol) => (
-                            <span
-                              key={rol}
-                              className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                                rol === "admin"
-                                  ? "bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800"
-                                  : "bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
-                              }`}
-                            >
-                              {rol}
-                            </span>
-                          ))}
-                        </div>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium uppercase ${
+                            u.role === "admin"
+                              ? "bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800"
+                              : "bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
+                          }`}
+                        >
+                          {u.role}
+                        </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         {estaActivo ? (
@@ -159,7 +160,7 @@ export const AdminUsersPage: React.FC = () => {
                             }}
                             className="text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-900 px-3 py-1.5 rounded-md transition-colors cursor-pointer"
                           >
-                            Reactivar
+                            Activar
                           </button>
                         )}
                       </td>
@@ -172,22 +173,21 @@ export const AdminUsersPage: React.FC = () => {
         </div>
       )}
 
-      {/* Modal de confirmación de acción */}
       <ConfirmModal
-        isOpen={selectedUser !== null && actionType !== null}
-        title={actionType === "desactivar" ? "Desactivar cuenta" : "Reactivar cuenta"}
-        message={
-          actionType === "desactivar"
-            ? `¿Estás seguro de que deseás desactivar la cuenta de ${selectedUser?.nombre} ${selectedUser?.apellido}? El usuario no podrá iniciar sesión en el sistema.`
-            : `¿Estás seguro de que deseás reactivar el acceso para ${selectedUser?.nombre} ${selectedUser?.apellido}?`
-        }
-        confirmText={actionType === "desactivar" ? "Desactivar" : "Reactivar"}
-        isDestructive={actionType === "desactivar"}
-        onConfirm={handleConfirmAction}
+        isOpen={Boolean(selectedUser && actionType)}
         onClose={() => {
           setSelectedUser(null);
           setActionType(null);
         }}
+        onConfirm={handleConfirmAction}
+        title={actionType === "desactivar" ? "Desactivar Usuario" : "Reactivar Usuario"}
+        message={
+          actionType === "desactivar"
+            ? `¿Estás seguro de que deseás desactivar la cuenta de ${selectedUser?.full_name} (@${selectedUser?.username})? El usuario no podrá iniciar sesión en el sistema.`
+            : `¿Estás seguro de que deseás reactivar el acceso para ${selectedUser?.full_name} (@${selectedUser?.username})?`
+        }
+        confirmText={actionType === "desactivar" ? "Sí, desactivar" : "Sí, reactivar"}
+        isDestructive={actionType === "desactivar"}
       />
     </div>
   );

@@ -13,10 +13,9 @@ export const RegisterPage: React.FC = () => {
 
   const form = useForm({
     defaultValues: {
-      nombre: "",
-      apellido: "",
+      username: "",
+      full_name: "",
       email: "",
-      celular: "",
       password: "",
     },
     onSubmit: async ({ value }) => {
@@ -24,10 +23,9 @@ export const RegisterPage: React.FC = () => {
       setIsSubmitting(true);
       try {
         await requestRegister({
-          nombre: value.nombre.trim(),
-          apellido: value.apellido.trim(),
+          username: value.username.trim(),
+          full_name: value.full_name.trim(),
           email: value.email.trim(),
-          celular: value.celular ? value.celular.trim() : undefined,
           password: value.password,
         });
         showNotification("Registro exitoso. Ahora podés iniciar sesión.");
@@ -66,69 +64,73 @@ export const RegisterPage: React.FC = () => {
           }}
           className="mt-8 space-y-4"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <form.Field
-              name="nombre"
-              validators={{
-                onChange: ({ value }) =>
-                  !value || !value.trim() ? "El nombre es requerido" : undefined,
-              }}
-            >
-              {(field) => (
-                <div>
-                  <label htmlFor="reg-nombre" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-                    Nombre *
-                  </label>
-                  <input
-                    id="reg-nombre"
-                    type="text"
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="Juan"
-                    className="mt-1 block w-full rounded-md border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 text-sm"
-                  />
-                  {field.state.meta.errors ? (
-                    <p className="mt-1 text-xs text-rose-600">
-                      {field.state.meta.errors.join(", ")}
-                    </p>
-                  ) : null}
-                </div>
-              )}
-            </form.Field>
+          <form.Field
+            name="username"
+            validators={{
+              onChange: ({ value }) => {
+                if (!value || !value.trim()) return "El nombre de usuario es requerido";
+                if (value.trim().length < 3) return "Debe tener al menos 3 caracteres";
+                return undefined;
+              },
+            }}
+          >
+            {(field) => (
+              <div>
+                <label htmlFor="reg-username" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                  Nombre de Usuario *
+                </label>
+                <input
+                  id="reg-username"
+                  type="text"
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  placeholder="ej: juanperez"
+                  className="mt-1 block w-full rounded-md border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 text-sm"
+                />
+                {field.state.meta.errors ? (
+                  <p className="mt-1 text-xs text-rose-600">
+                    {field.state.meta.errors.join(", ")}
+                  </p>
+                ) : null}
+              </div>
+            )}
+          </form.Field>
 
-            <form.Field
-              name="apellido"
-              validators={{
-                onChange: ({ value }) =>
-                  !value || !value.trim() ? "El apellido es requerido" : undefined,
-              }}
-            >
-              {(field) => (
-                <div>
-                  <label htmlFor="reg-apellido" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-                    Apellido *
-                  </label>
-                  <input
-                    id="reg-apellido"
-                    type="text"
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="Pérez"
-                    className="mt-1 block w-full rounded-md border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 text-sm"
-                  />
-                  {field.state.meta.errors ? (
-                    <p className="mt-1 text-xs text-rose-600">
-                      {field.state.meta.errors.join(", ")}
-                    </p>
-                  ) : null}
-                </div>
-              )}
-            </form.Field>
-          </div>
+          <form.Field
+            name="full_name"
+            validators={{
+              onChange: ({ value }) => {
+                if (!value || !value.trim()) return "El nombre completo es requerido";
+                if (value.trim().length < 2) return "Debe tener al menos 2 caracteres";
+                return undefined;
+              },
+            }}
+          >
+            {(field) => (
+              <div>
+                <label htmlFor="reg-fullname" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                  Nombre Completo *
+                </label>
+                <input
+                  id="reg-fullname"
+                  type="text"
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  placeholder="ej: Juan Pérez"
+                  className="mt-1 block w-full rounded-md border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 text-sm"
+                />
+                {field.state.meta.errors ? (
+                  <p className="mt-1 text-xs text-rose-600">
+                    {field.state.meta.errors.join(", ")}
+                  </p>
+                ) : null}
+              </div>
+            )}
+          </form.Field>
 
           <form.Field
             name="email"
@@ -157,26 +159,6 @@ export const RegisterPage: React.FC = () => {
                     {field.state.meta.errors.join(", ")}
                   </p>
                 ) : null}
-              </div>
-            )}
-          </form.Field>
-
-          <form.Field name="celular">
-            {(field) => (
-              <div>
-                <label htmlFor="reg-celular" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  Celular (opcional)
-                </label>
-                <input
-                  id="reg-celular"
-                  type="tel"
-                  name={field.name}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="+5491122223333"
-                  className="mt-1 block w-full rounded-md border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-slate-900 dark:text-white placeholder-slate-400 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500 text-sm"
-                />
               </div>
             )}
           </form.Field>
