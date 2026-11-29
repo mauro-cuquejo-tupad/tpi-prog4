@@ -5,7 +5,7 @@ import {
   updateProducto,
   deleteProducto,
 } from "../services/producto.service";
-import type { Producto, ProductoFormData } from "../types/producto.types";
+import type { ProductoFormData } from "../types/producto.types";
 import { useNotificationStore } from "@/store/notificationStore";
 import { handleApiError } from "@/shared/api/handleApiError";
 
@@ -13,9 +13,9 @@ export function useProducts() {
   const queryClient = useQueryClient();
   const showNotification = useNotificationStore((s) => s.showNotification);
 
-  const query = useQuery<Producto[]>({
+  const query = useQuery({
     queryKey: ["productos"],
-    queryFn: getProductos,
+    queryFn: () => getProductos({ limit: 100 }),
   });
 
   const createMutation = useMutation({
@@ -53,7 +53,7 @@ export function useProducts() {
   });
 
   return {
-    productos: query.data ?? [],
+    productos: query.data?.items ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error,

@@ -27,20 +27,20 @@ export const ProductoModal: React.FC<ProductoModalProps> = ({
       nombre: productoSeleccionado?.nombre ?? "",
       descripcion: productoSeleccionado?.descripcion ?? "",
       precio_base: productoSeleccionado?.precio_base ? String(productoSeleccionado.precio_base) : "",
+      stock: productoSeleccionado?.stock ? String(productoSeleccionado.stock) : "0",
       disponible: productoSeleccionado?.disponible ?? true,
-      imagenes_url: productoSeleccionado?.imagenes_url?.join(", ") ?? "",
+      imagen_url: productoSeleccionado?.imagen_url ?? "",
+      categoria_id: productoSeleccionado?.categoria_id ? String(productoSeleccionado.categoria_id) : "1",
     },
     onSubmit: async ({ value }) => {
-      const urls = value.imagenes_url
-        ? value.imagenes_url.split(",").map((s) => s.trim()).filter(Boolean)
-        : [];
-
       onSubmit({
         nombre: value.nombre.trim(),
         descripcion: value.descripcion.trim(),
-        precio_base: parseFloat(value.precio_base),
+        precio_base: parseFloat(value.precio_base) || 0,
+        stock: parseInt(value.stock) || 0,
         disponible: value.disponible,
-        imagenes_url: urls,
+        imagen_url: value.imagen_url.trim() || null,
+        categoria_id: parseInt(value.categoria_id) || 1,
       });
     },
   });
@@ -159,11 +159,11 @@ export const ProductoModal: React.FC<ProductoModalProps> = ({
             )}
           </form.Field>
 
-          <form.Field name="imagenes_url">
+          <form.Field name="imagen_url">
             {(field) => (
               <div>
                 <label htmlFor="prod-imgs" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
-                  URLs de imágenes (separadas por coma)
+                  URL de la imagen
                 </label>
                 <input
                   id="prod-imgs"
@@ -171,8 +171,28 @@ export const ProductoModal: React.FC<ProductoModalProps> = ({
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="https://ejemplo.com/foto1.jpg, https://ejemplo.com/foto2.jpg"
+                  placeholder="https://images.unsplash.com/photo-..."
                   className="w-full rounded-md border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                />
+              </div>
+            )}
+          </form.Field>
+
+          <form.Field name="stock">
+            {(field) => (
+              <div>
+                <label htmlFor="prod-stock" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                  Stock disponible
+                </label>
+                <input
+                  id="prod-stock"
+                  type="number"
+                  min="0"
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:border-blue-500 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             )}

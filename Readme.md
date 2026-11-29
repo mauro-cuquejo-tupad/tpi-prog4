@@ -1,82 +1,132 @@
-# Gestor Gastronómico - Trabajo Práctico 10
-**Materia:** Programación 4 - UTN  
-**Alumno:** Mauro Cuquejo  
+# Food Store - Trabajo Práctico Integrador
+**Materia:** Programación 4 - Tecnicatura Universitaria en Programación a Distancia (UTN)  
+**URL del Repositorio:** [https://github.com/mauro-cuquejo-tupad/tpi-prog4](https://github.com/mauro-cuquejo-tupad/tpi-prog4)  
+**Video de Demostración:** *(Completar con link a video público de YouTube / Drive / Loom de 10 a 15 min con cámara encendida)*
 
 ---
 
-## 📌 Descripción del Proyecto
-
-Aplicación web integral para la administración de un catálogo gastronómico (categorías, productos e ingredientes), gestión de usuarios y pedidos.
-
-En esta etapa del proyecto, el frontend fue refactorizado adoptando una **arquitectura modular por features**, organizando el código en torno a los dominios del sistema en lugar de agrupar los archivos por tipo técnico. Además, se implementó el control de acceso en el cliente con **rutas protegidas por rol**, consumo seguro de la sesión mediante cookies `HttpOnly` y manejo de estado global de interfaz (tema visual y notificaciones).
-
----
-
-## 📁 Estructura del Repositorio
-
-El repositorio se compone de dos aplicaciones principales:
-
-```text
-tp-10/
-├── fastapi-productos/     # Backend en Python (FastAPI + SQLModel + PostgreSQL)
-├── tp-categorias/         # Frontend en React + TypeScript + Vite + Tailwind CSS
-├── docker-compose.yml     # Servicio de base de datos PostgreSQL
-└── Readme.md              # Documentación general
-```
-
-### 🔹 Frontend (`tp-categorias`)
-Se adoptó una **arquitectura por features** para separar responsabilidades por dominio en lugar de agrupar archivos por tipo técnico:
-- **`features/`**: cada módulo (`auth`, `categories`, `products`, `ingredients`) reúne sus propios componentes, páginas, tipos, servicios y hooks. Cada una expone su funcionalidad pública mediante un barrel (`index.ts`), evitando que una feature importe subcarpetas internas de otra.
-- **`shared/`**: aloja elementos transversales reutilizados por varias features (instancia e interceptores de Axios, Navbar, Toast y componentes de estado).
-- **`routes/`**: define las rutas en `AppRouter.tsx` y el guardián `ProtectedRoute.tsx` con `<Outlet />`, validando sesión y roles antes de renderizar cada vista.
-- **`store/`**: stores de Zustand para estado transversal de interfaz (tema claro/oscuro persistido y notificaciones).
-- **Alias `@/`**: configurado para imports directos y limpios sin rutas relativas largas.
-
-### 🔹 Backend (`fastapi-productos`)
-Servidor API REST que provee:
-- Autenticación y control de sesión con tokens JWT en cookies seguras `HttpOnly`.
-- Control de acceso basado en roles (usuarios estándar y administradores).
-- Endpoints para la gestión completa del catálogo de productos, categorías, ingredientes y pedidos.
+## 📌 Descripción del Sistema
+**Food Store** es una aplicación web integral para un negocio de comidas gastronómicas:
+- **Clientes (rol `user`)**: Navegan el catálogo con búsqueda y filtro de categorías, arman un carrito de compras persistido en el navegador, confirman pedidos indicando dirección de entrega y forma de pago (Efectivo o Transferencia), y consultan/cancelan sus pedidos (solo en estado `PENDIENTE`).
+- **Administrador (rol `admin`)**: Gestiona categorías, productos, stock, pedidos con máquina de estados y usuarios (activación/desactivación), visualizando un resumen del negocio en tiempo real.
 
 ---
 
-## 🚀 Puesta en Marcha
+## 🏗️ Arquitectura Técnica
 
-### 1. Base de Datos
-Para iniciar la base de datos PostgreSQL con Docker:
-```bash
-docker compose up -d
-```
+### 🔹 Backend (`backend/`)
+- **Tecnologías:** Python 3.12, FastAPI 0.115+, SQLModel 0.0.22+, Pydantic v2, PostgreSQL / SQLite.
+- **Arquitectura en capas:** Router $\to$ Service $\to$ Unit of Work $\to$ Repository $\to$ Model.
+- **Unit of Work estricto:** El `commit` y `rollback` ocurren exclusivamente en el `__exit__` del Unit of Work. Ningún Service ni Router llama a `session.commit()`.
+- **Autenticación y Seguridad:** JWT transmitido exclusivamente en **Cookie HttpOnly** `access_token` (expiración a los 30 minutos). El frontend nunca lee ni almacena el token en `localStorage`.
+- **Reglas de Negocio:**
+  - **RN-01:** Creación transaccional de pedido desde carrito con validación de stock y descuento atómico.
+  - **RN-02:** Máquina de estados: `PENDIENTE` $\to$ `EN_PREPARACION` / `CANCELADO`; `EN_PREPARACION` $\to$ `ENTREGADO` / `CANCELADO`. `ENTREGADO` y `CANCELADO` son terminales.
+  - **RN-03:** Cancelación con restitución de stock automática en la misma transacción.
+  - **RN-04:** Restricciones de acceso y roles (`require_role(["admin"])`). Dueños solo acceden a sus propios pedidos.
+  - **RN-05:** Líneas de pedido inmutables con copia del nombre y precio unitario al momento de la compra.
+  - **RN-06:** Formas de pago restringidas (`EFECTIVO`, `TRANSFERENCIA`) y validación de dirección.
 
-### 2. Backend (FastAPI)
-1. Ingresar a la carpeta del backend:
+### 🔹 Frontend (`frontend/`)
+- **Tecnologías:** React 19, TypeScript (estricto sin `any`), Vite, Tailwind CSS v4 con `@tailwindcss/vite`.
+- **Estado del Servidor:** TanStack Query v5 (queries descriptivas e invalidación automática en mutaciones).
+- **Formularios y Tablas:** TanStack Form (validación en tiempo real) y TanStack Table (para paneles de administración).
+- **Estado del Cliente:** Zustand con `persist` para el carrito (`cartStore`) y la sesión (`authStore`).
+
+---
+
+## 🚀 Instalación y Puesta en Marcha
+
+### Requisitos Previos
+- Python 3.11 a 3.13 (Recomendado: Python 3.12)
+- Node.js 20.19 o superior
+- Gestor de paquetes `pnpm` (`npm install -g pnpm`)
+
+---
+
+### 1. Puesta en Marcha del Backend
+
+1. **Ingresar a la carpeta `backend/`**:
    ```bash
-   cd fastapi-productos
+   cd backend
    ```
-2. Instalar los paquetes necesarios:
+
+2. **Crear y activar entorno virtual**:
+   - En Windows (PowerShell):
+     ```powershell
+     py -3.12 -m venv .venv
+     .\.venv\Scripts\Activate.ps1
+     ```
+   - En Linux/macOS:
+     ```bash
+     python3.12 -m venv .venv
+     source .venv/bin/activate
+     ```
+
+3. **Instalar dependencias fijadas**:
    ```bash
+   pip install --upgrade pip
    pip install -r requirements.txt
    ```
-3. Ejecutar el servidor:
+
+4. **Configurar variables de entorno**:
+   Copiar `.env.example` a `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+   *(Por defecto viene configurado con SQLite `sqlite:///./foodstore.db` para desarrollo inmediato, o podés configurar PostgreSQL)*.
+
+5. **Ejecutar el Seed idempotente (Crea admin, categorías y productos con stock)**:
+   ```bash
+   python -m app.db.seed
+   ```
+
+6. **Iniciar el servidor backend**:
    ```bash
    uvicorn app.main:app --reload
    ```
-> La documentación interactiva queda disponible en: `http://localhost:8000/docs`
+   - API REST: [http://localhost:8000](http://localhost:8000)
+   - Swagger / Documentación OpenAPI: [http://localhost:8000/docs](http://localhost:8000/docs)
+   - ReDoc: [http://localhost:8000/redoc](http://localhost:8000/redoc)
 
-### 3. Frontend (React)
-1. Ingresar a la carpeta del frontend:
+---
+
+### 2. Puesta en Marcha del Frontend
+
+1. **Ingresar a la carpeta `frontend/`**:
    ```bash
-   cd tp-categorias
+   cd frontend
    ```
-2. Instalar dependencias:
+
+2. **Configurar variables de entorno**:
+   Copiar `.env.example` a `.env` (o verificar que contenga `VITE_API_URL=http://localhost:8000/api/v1`):
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Instalar dependencias**:
    ```bash
    pnpm install
    ```
-3. Iniciar el entorno de desarrollo:
-   ```bash
-   pnpm dev
-   ```
-4. Para compilar la versión de producción:
+
+4. **Verificar tipado y compilar producción**:
    ```bash
    pnpm build
    ```
+
+5. **Iniciar en modo desarrollo**:
+   ```bash
+   pnpm dev
+   ```
+   - Aplicación Web: [http://localhost:5173](http://localhost:5173)
+
+---
+
+## 🔑 Credenciales de Acceso Iniciales (Seed)
+
+| Usuario | Contraseña | Rol | Descripción |
+| :--- | :--- | :--- | :--- |
+| **`admin`** | `Admin1234!` | `admin` | Administrador con acceso al Dashboard, ABMs y control de pedidos |
+| **`cliente`** | `Cliente1234!` | `user` | Cliente estándar para compras en el catálogo y seguimiento de pedidos |
+
+*(O podés registrar una cuenta nueva como cliente desde `/register`)*.

@@ -71,24 +71,19 @@ export const ProductoList: React.FC<ProductoListProps> = ({
           </span>
         ),
       }),
-      columnHelper.accessor("categorias", {
-        header: () => "Categorías",
+      columnHelper.accessor("categoria", {
+        header: () => "Categoría",
         cell: (info) => {
-          const cats = info.getValue() as { id: number; nombre: string }[] | undefined;
-          if (!cats || cats.length === 0) {
+          const cat = info.getValue() as { id: number; nombre: string } | undefined | null;
+          if (!cat) {
             return <span className="text-slate-400 dark:text-slate-500 text-xs italic">Sin categoría</span>;
           }
           return (
-            <div className="flex flex-wrap gap-1">
-              {cats.map((c) => (
-                <span
-                  key={c.id}
-                  className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
-                >
-                  {c.nombre}
-                </span>
-              ))}
-            </div>
+            <span
+              className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+            >
+              {cat.nombre}
+            </span>
           );
         },
       }),
