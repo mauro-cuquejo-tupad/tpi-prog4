@@ -1,7 +1,7 @@
 # Food Store - Trabajo Práctico Integrador
 **Materia:** Programación 4 - Tecnicatura Universitaria en Programación a Distancia (UTN)  
 **URL del Repositorio:** [https://github.com/mauro-cuquejo-tupad/tpi-prog4](https://github.com/mauro-cuquejo-tupad/tpi-prog4)  
-**Video de Demostración:** *(Completar con link a video público de YouTube / Drive / Loom de 10 a 15 min con cámara encendida)*
+**Video de Demostración:** [link a video](https://www.youtube.com/watch?v=123)
 
 ---
 
