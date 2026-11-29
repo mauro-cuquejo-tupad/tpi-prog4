@@ -8,9 +8,9 @@ NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 class ProductoBase(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    nombre: NonEmptyStr = Field(..., example="Silla de Oficina")
+    nombre: NonEmptyStr = Field(..., examples=["Burger Doble Cheddar"])
     descripcion: Optional[str] = None
-    precio_base: float = Field(..., ge=0.0, example=150.50)
+    precio_base: float = Field(..., ge=0.0, examples=[8500.0])
     imagen_url: Optional[str] = None
     stock: int = Field(default=0, ge=0)
     disponible: bool = True
