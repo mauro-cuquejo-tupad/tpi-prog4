@@ -12,7 +12,8 @@ import app.modules.pedidos.models
 import app.modules.usuarios.models
 
 # Routers de los módulos
-from app.modules.usuarios.router import auth_router, admin_usuarios_router
+from app.modules.auth.router import router as auth_router
+from app.modules.usuarios.router import router as admin_usuarios_router
 from app.modules.productos.router import router as producto_router
 from app.modules.categorias.router import router as categoria_router
 from app.modules.pedidos.router import router as pedidos_router
